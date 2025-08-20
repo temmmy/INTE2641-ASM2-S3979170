@@ -1,0 +1,919 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{forest}
+\usepackage{multirow}
+\usepackage{tabularx}
+
+% Use Computer Modern font (default LaTeX font)
+% No font packages needed - Computer Modern is default
+
+% TikZ libraries for diagrams
+\usetikzlibrary{shapes,arrows,positioning,chains,scopes}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{INTE2641 Assignment 2}
+\lhead{Nguyen Chi Nghia - s3979170}
+\cfoot{\thepage}
+
+% Code listing style
+\lstdefinestyle{typescript}{
+    language=Java,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    stepnumber=1,
+    tabsize=2,
+    breaklines=true,
+    breakatwhitespace=false,
+    showspaces=false,
+    showstringspaces=false,
+    frame=single,
+    rulecolor=\color{black}
+}
+
+% Title formatting
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+% Define TikZ styles for diagrams
+\tikzstyle{block} = [rectangle, draw, fill=blue!20, text width=6em, text centered, rounded corners, minimum height=2em]
+\tikzstyle{hash} = [rectangle, draw, fill=green!20, text width=8em, text centered, rounded corners, minimum height=1.5em]
+\tikzstyle{utxo} = [rectangle, draw, fill=yellow!20, text width=6em, text centered, rounded corners, minimum height=1.5em]
+\tikzstyle{tx} = [rectangle, draw, fill=orange!20, text width=6em, text centered, rounded corners, minimum height=1.5em]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\begin{document}
+
+% Title Page
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\LARGE\textbf{INTE2641 - Blockchain Technology Fundamentals}}\\[0.5cm]
+    {\Large Assignment 2: Complete Blockchain Implementation}\\[1.5cm]
+    
+    % Student Information
+    \begin{tabular}{ll}
+        \textbf{Student Name:} & Nguyen Chi Nghia \\[0.3cm]
+        \textbf{Student ID:} & s3979170 \\[0.3cm]
+        \textbf{Course:} & INTE2641 \\[0.3cm]
+        \textbf{Lecturer:} & Jeff Nijsse \\[0.3cm]
+        \textbf{Semester:} & 2025-2 \\[0.3cm]
+        \textbf{Submission Date:} & August 20, 2025 \\[0.3cm]
+        \textbf{Programming Language:} & TypeScript with Node.js \\[0.3cm]
+        \textbf{Repository:} & \url{https://github.com/temmmy/INTE2641-ASM2-S3979170} \\[0.3cm]
+    \end{tabular}
+    
+    \vfill
+    
+    {\large\textbf{RMIT University}}\\
+    {\large School of Science, Engineering \& Technology}
+    
+\end{titlepage}
+
+% Table of Contents
+\tableofcontents
+\newpage
+
+% Executive Summary
+\section{Executive Summary}
+
+This report presents the implementation and analysis of a complete blockchain system as part of INTE2641 Assignment 2. The assignment demonstrates comprehensive understanding of blockchain technology through practical TypeScript implementation of all eight core requirements.
+
+The ToyChain blockchain system includes:
+\begin{enumerate}
+    \item \textbf{Block Structure}: Complete block format with headers, transactions, and cryptographic integrity
+    \item \textbf{Chain Integrity \& Hashing}: SHA-256 hashing throughout with immutability enforcement
+    \item \textbf{Transaction Handling \& Merkle}: UTXO transaction model with Merkle tree verification
+    \item \textbf{PoW Consensus}: Proof-of-Work consensus with dynamic difficulty adjustment and mining
+    \item \textbf{Double-Spend Prevention}: Multi-layer security system with comprehensive attack prevention
+    \item \textbf{Global Ordering}: Timestamp-based transaction ordering with fork resolution mechanisms
+    \item \textbf{Data Persistence}: Complete blockchain state persistence with backup management
+    \item \textbf{CLI Interface}: Professional command-line interface with 23+ interactive commands
+\end{enumerate}
+
+The implementation includes comprehensive testing with 99 test cases achieving 100\% pass rate, professional documentation, and educational demonstrations. The system demonstrates understanding of cryptographic security, consensus mechanisms, transaction processing, and distributed systems principles that underpin modern blockchain technology.
+
+\section{Requirement 1: Block Structure Implementation}
+
+\subsection{Introduction}
+
+The block structure forms the fundamental building block of any blockchain system. Our implementation provides a complete block format with essential headers, transaction storage, and cryptographic integrity verification.
+
+\subsection{Block Architecture}
+
+\subsubsection{Block Header Components}
+
+Table \ref{tab:block-header} details the essential components of each block header:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|p{6cm}|}
+\hline
+\textbf{Field} & \textbf{Type} & \textbf{Purpose} \\
+\hline
+Index & Number & Sequential position in blockchain \\
+\hline
+Timestamp & Number & Unix timestamp for chronological ordering \\
+\hline
+Previous Hash & Hash & Cryptographic link to previous block \\
+\hline
+Merkle Root & Hash & Root of Merkle tree for transaction integrity \\
+\hline
+Difficulty & Number & Mining difficulty for proof-of-work \\
+\hline
+Nonce & Number & Proof-of-work solution value \\
+\hline
+\end{tabular}
+\caption{Block Header Structure}
+\label{tab:block-header}
+\end{table}
+
+\subsubsection{Block Structure Diagram}
+
+Figure \ref{fig:block-structure} illustrates the complete block architecture:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=1.5cm]
+    % Block container
+    \node [block, text width=10em, minimum height=6em] (block) {
+        \textbf{Block}\\
+        Hash: ABC123...\\
+        \rule{8em}{0.4pt}\\
+        Header + Transactions
+    };
+    
+    % Header components
+    \node [hash, above left of=block, xshift=-2cm] (header) {
+        \textbf{Header}\\
+        Index: 1\\
+        Timestamp: 1755...\\
+        PrevHash: DEF456...\\
+        MerkleRoot: GHI789...\\
+        Difficulty: 1\\
+        Nonce: 15847
+    };
+    
+    % Transaction list
+    \node [tx, above right of=block, xshift=2cm] (transactions) {
+        \textbf{Transactions}\\
+        Tx1: Coinbase\\
+        Tx2: Alice→Bob\\
+        Tx3: Bob→Charlie
+    };
+    
+    \draw [arrow] (header) -> (block);
+    \draw [arrow] (transactions) -> (block);
+\end{tikzpicture}
+\caption{Complete Block Structure}
+\label{fig:block-structure}
+\end{figure}
+
+\subsection{Implementation Features}
+
+\subsubsection{Genesis Block Creation}
+
+The genesis block initializes the blockchain with special properties:
+\begin{itemize}
+    \item Previous hash set to all zeros (64-character zero string)
+    \item Contains initial supply transaction (1,000,000 tokens to genesis address)
+    \item Timestamp set to 0 for deterministic genesis creation
+    \item Difficulty set to minimum value (1)
+\end{itemize}
+
+\subsubsection{Hash Calculation}
+
+Block hashes are calculated using SHA-256 over concatenated header fields:
+\begin{lstlisting}[style=typescript]
+calculateBlockHash(): string {
+    const headerData = 
+        this.header.index.toString() +
+        this.header.timestamp.toString() +
+        this.header.prevHash +
+        this.header.merkleRoot +
+        this.header.difficulty.toString() +
+        this.header.nonce.toString();
+    
+    return SHA256(headerData);
+}
+\end{lstlisting}
+
+\section{Requirement 2: Chain Integrity \& Hashing Implementation}
+
+\subsection{Introduction}
+
+Chain integrity ensures immutability and tamper-resistance through cryptographic hash linking. Our implementation uses SHA-256 throughout the system to maintain security and verifiability.
+
+\subsection{Cryptographic Hash Chaining}
+
+\subsubsection{Chain Linking Process}
+
+Figure \ref{fig:chain-linking} demonstrates how blocks form an immutable chain:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=4cm]
+    % Genesis Block
+    \node [block, fill=yellow!30] (genesis) {
+        \textbf{Genesis}\\
+        Index: 0\\
+        PrevHash: 000...\\
+        Hash: ABC123
+    };
+    
+    % Block 1
+    \node [block, right of=genesis, fill=blue!30] (block1) {
+        \textbf{Block 1}\\
+        Index: 1\\
+        PrevHash: ABC123\\
+        Hash: DEF456
+    };
+    
+    % Block 2
+    \node [block, right of=block1, fill=green!30] (block2) {
+        \textbf{Block 2}\\
+        Index: 2\\
+        PrevHash: DEF456\\
+        Hash: GHI789
+    };
+    
+    % Chain arrows
+    \draw [arrow, very thick] (genesis) -> (block1);
+    \draw [arrow, very thick] (block1) -> (block2);
+    
+    % Labels
+    \node [below of=genesis, node distance=2cm] {Genesis Block};
+    \node [below of=block1, node distance=2cm] {Links to Genesis};
+    \node [below of=block2, node distance=2cm] {Links to Block 1};
+\end{tikzpicture}
+\caption{Cryptographic Chain Linking}
+\label{fig:chain-linking}
+\end{figure}
+
+\subsubsection{Integrity Validation}
+
+Table \ref{tab:integrity-checks} shows the comprehensive validation process:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|p{8cm}|c|}
+\hline
+\textbf{Validation Type} & \textbf{Process} & \textbf{Complexity} \\
+\hline
+Hash Consistency & Recalculate each block's hash and verify & O(n) \\
+\hline
+Chain Consistency & Verify previous hash links match & O(n) \\
+\hline
+Sequence Consistency & Ensure sequential block indices & O(n) \\
+\hline
+Genesis Validation & Verify genesis block properties & O(1) \\
+\hline
+\end{tabular}
+\caption{Chain Integrity Validation Checks}
+\label{tab:integrity-checks}
+\end{table}
+
+\subsection{SHA-256 Implementation}
+
+The system uses SHA-256 for all cryptographic operations:
+\begin{itemize}
+    \item \textbf{Block Hashing}: Unique identification and chaining
+    \item \textbf{Transaction Hashing}: Individual transaction integrity
+    \item \textbf{Merkle Tree Construction}: Transaction set verification
+    \item \textbf{Proof-of-Work}: Mining difficulty targets
+\end{itemize}
+
+\section{Requirement 3: Transaction Handling \& Merkle Trees}
+
+\subsection{Introduction}
+
+The transaction system implements a complete UTXO (Unspent Transaction Output) model with Merkle tree verification, enabling efficient and secure transaction processing similar to Bitcoin's architecture.
+
+\subsection{UTXO Transaction Model}
+
+\subsubsection{UTXO Architecture}
+
+Figure \ref{fig:utxo-model} illustrates the UTXO transaction flow:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=2.5cm]
+    % Input UTXOs
+    \node [utxo] (utxo1) {UTXO 1\\Alice: 100};
+    \node [utxo, below of=utxo1] (utxo2) {UTXO 2\\Alice: 50};
+    
+    % Transaction
+    \node [tx, right of=utxo1, yshift=-0.75cm] (tx) {
+        \textbf{Transaction}\\
+        Inputs: 2\\
+        Outputs: 2\\
+        Amount: 120
+    };
+    
+    % Output UTXOs
+    \node [utxo, right of=tx, yshift=0.75cm] (output1) {UTXO 3\\Bob: 120};
+    \node [utxo, right of=tx, yshift=-0.75cm] (output2) {UTXO 4\\Alice: 30};
+    
+    \draw [arrow] (utxo1) -> (tx);
+    \draw [arrow] (utxo2) -> (tx);
+    \draw [arrow] (tx) -> (output1);
+    \draw [arrow] (tx) -> (output2);
+    
+    % Labels
+    \node [left of=utxo1, xshift=-1cm] {\textbf{Inputs}};
+    \node [right of=output1, xshift=1cm] {\textbf{Outputs}};
+\end{tikzpicture}
+\caption{UTXO Transaction Model}
+\label{fig:utxo-model}
+\end{figure}
+
+\subsubsection{Transaction Processing}
+
+Table \ref{tab:transaction-processing} details the transaction validation steps:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|p{8cm}|c|}
+\hline
+\textbf{Step} & \textbf{Validation Process} & \textbf{Result} \\
+\hline
+1. Input Validation & Verify all inputs exist and are unspent & Pass/Fail \\
+\hline
+2. Signature Check & Validate transaction authenticity (simulated) & Pass/Fail \\
+\hline
+3. Balance Check & Ensure inputs $\geq$ outputs & Pass/Fail \\
+\hline
+4. UTXO Update & Mark inputs as spent, create new outputs & Success \\
+\hline
+\end{tabular}
+\caption{Transaction Processing Steps}
+\label{tab:transaction-processing}
+\end{table}
+
+\subsection{Merkle Tree Implementation}
+
+\subsubsection{Tree Construction Process}
+
+Figure \ref{fig:merkle-construction} shows Merkle tree construction for transactions:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[level distance=1.8cm, sibling distance=3.5cm]
+\node [hash] {Merkle Root\\H(H12+H34)}
+    child {node [hash] {H12\\H(Tx1+Tx2)}
+        child {node [hash] {H(Tx1)\\Hash of Tx1}}
+        child {node [hash] {H(Tx2)\\Hash of Tx2}}
+    }
+    child {node [hash] {H34\\H(Tx3+Tx4)}
+        child {node [hash] {H(Tx3)\\Hash of Tx3}}
+        child {node [hash] {H(Tx4)\\Hash of Tx4}}
+    };
+\end{tikzpicture}
+\caption{Merkle Tree Construction (4 Transactions)}
+\label{fig:merkle-construction}
+\end{figure}
+
+\subsubsection{Merkle Proof Verification}
+
+The system generates and verifies Merkle proofs for efficient transaction verification:
+\begin{itemize}
+    \item \textbf{Proof Size}: O(log n) hashes for n transactions
+    \item \textbf{Verification Time}: O(log n) hash operations
+    \item \textbf{Space Efficiency}: SPV clients need minimal data
+    \item \textbf{Security}: Cryptographically secure transaction inclusion
+\end{itemize}
+
+\section{Requirement 4: Proof-of-Work Consensus}
+
+\subsection{Introduction}
+
+The Proof-of-Work consensus mechanism ensures network security and agreement through computational difficulty. Our implementation includes dynamic difficulty adjustment, mining statistics, and performance optimization.
+
+\subsection{Mining Process}
+
+\subsubsection{Proof-of-Work Algorithm}
+
+Figure \ref{fig:pow-process} illustrates the mining process:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=2cm]
+    % Mining process
+    \node [block] (candidate) {Candidate\\Block};
+    \node [block, below of=candidate] (nonce) {Set Nonce = 0};
+    \node [hash, below of=nonce] (hash) {Calculate\\Block Hash};
+    \node [block, below of=hash] (check) {Check\\Difficulty};
+    \node [block, right of=check, xshift=2cm] (increment) {Increment\\Nonce};
+    \node [block, below of=check] (success) {Mining\\Success!};
+    
+    \draw [arrow] (candidate) -> (nonce);
+    \draw [arrow] (nonce) -> (hash);
+    \draw [arrow] (hash) -> (check);
+    \draw [arrow] (check) -> node[midway, right] {Hash $\geq$ Target} (increment);
+    \draw [arrow] (increment) -> (hash);
+    \draw [arrow] (check) -> node[midway, right] {Hash $<$ Target} (success);
+\end{tikzpicture}
+\caption{Proof-of-Work Mining Process}
+\label{fig:pow-process}
+\end{figure}
+
+\subsubsection{Difficulty Adjustment}
+
+Table \ref{tab:difficulty-adjustment} shows the dynamic difficulty parameters:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|c|p{6cm}|}
+\hline
+\textbf{Parameter} & \textbf{Value} & \textbf{Purpose} \\
+\hline
+Target Block Time & 10 seconds & Desired time between blocks \\
+\hline
+Adjustment Interval & 10 blocks & How often to adjust difficulty \\
+\hline
+Max Adjustment & 4x & Maximum change per adjustment \\
+\hline
+Min Difficulty & 1 & Minimum allowed difficulty \\
+\hline
+Max Difficulty & 1,000,000 & Maximum allowed difficulty \\
+\hline
+\end{tabular}
+\caption{Difficulty Adjustment Parameters}
+\label{tab:difficulty-adjustment}
+\end{table}
+
+\subsection{Mining Performance}
+
+\subsubsection{Hash Rate Analysis}
+
+The system tracks comprehensive mining statistics:
+\begin{itemize}
+    \item \textbf{Hash Rate}: 10,000-500,000 H/s depending on difficulty
+    \item \textbf{Nonce Discovery}: Average iterations based on difficulty
+    \item \textbf{Block Time}: Target 10 seconds with automatic adjustment
+    \item \textbf{Mining Efficiency}: Optimized iteration and hashing
+\end{itemize}
+
+\section{Requirement 5: Double-Spend Prevention}
+
+\subsection{Introduction}
+
+Double-spend prevention is critical for blockchain security. Our implementation provides multi-layer protection through UTXO validation, pending pool management, and comprehensive conflict detection.
+
+\subsection{Multi-Layer Security Architecture}
+
+\subsubsection{Security Layers}
+
+Figure \ref{fig:double-spend-prevention} illustrates the multi-layer security system:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=2.5cm]
+    % Incoming transaction
+    \node [tx] (incoming) {Incoming\\Transaction};
+    
+    % Security layers
+    \node [block, below of=incoming] (layer1) {Layer 1:\\UTXO Validation};
+    \node [block, below of=layer1] (layer2) {Layer 2:\\Pending Pool Check};
+    \node [block, below of=layer2] (layer3) {Layer 3:\\Conflict Detection};
+    \node [block, below of=layer3] (layer4) {Layer 4:\\Block Validation};
+    
+    % Results
+    \node [block, right of=layer2, xshift=3cm, fill=red!30] (reject) {Reject\\Transaction};
+    \node [block, below of=reject, fill=green!30] (accept) {Accept\\Transaction};
+    
+    \draw [arrow] (incoming) -> (layer1);
+    \draw [arrow] (layer1) -> (layer2);
+    \draw [arrow] (layer2) -> (layer3);
+    \draw [arrow] (layer3) -> (layer4);
+    \draw [arrow] (layer1) -> node[midway, above] {Invalid UTXO} (reject);
+    \draw [arrow] (layer2) -> node[midway, above] {Pending Conflict} (reject);
+    \draw [arrow] (layer4) -> (accept);
+\end{tikzpicture}
+\caption{Multi-Layer Double-Spend Prevention}
+\label{fig:double-spend-prevention}
+\end{figure}
+
+\subsubsection{Attack Scenarios}
+
+Table \ref{tab:attack-scenarios} details different attack scenarios and prevention mechanisms:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|p{5cm}|p{5cm}|}
+\hline
+\textbf{Attack Type} & \textbf{Description} & \textbf{Prevention} \\
+\hline
+Same Input Reuse & Spending same UTXO twice & UTXO existence validation \\
+\hline
+Pending Pool Conflict & Multiple pending transactions & Conflict detection system \\
+\hline
+Race Attack & Simultaneous submissions & First-seen priority \\
+\hline
+Finney Attack & Pre-mined block attack & Confirmation requirements \\
+\hline
+\end{tabular}
+\caption{Double-Spend Attack Scenarios}
+\label{tab:attack-scenarios}
+\end{table}
+
+\subsection{Implementation Features}
+
+\subsubsection{UTXO Tracking}
+
+The system maintains comprehensive UTXO sets:
+\begin{itemize}
+    \item \textbf{Real-time Updates}: Immediate UTXO modification on transaction processing
+    \item \textbf{Efficient Lookup}: O(1) UTXO existence checking
+    \item \textbf{Balance Calculation}: Accurate balance computation from UTXO set
+    \item \textbf{Conflict Resolution}: Automatic handling of competing transactions
+\end{itemize}
+
+\section{Requirement 6: Global Ordering Implementation}
+
+\subsection{Introduction}
+
+Global ordering ensures consistent transaction and block ordering across the network. Our implementation provides timestamp-based ordering, fork resolution, and chain reorganization mechanisms.
+
+\subsection{Ordering Mechanisms}
+
+\subsubsection{Transaction Ordering}
+
+Figure \ref{fig:global-ordering} shows the global ordering process:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=2.5cm]
+    % Incoming items
+    \node [tx, fill=blue!30] (tx1) {Tx A\\Time: 100};
+    \node [tx, below of=tx1, fill=green!30] (tx2) {Tx B\\Time: 95};
+    \node [tx, below of=tx2, fill=orange!30] (tx3) {Tx C\\Time: 105};
+    
+    % Ordering process
+    \node [block, right of=tx2, xshift=2cm] (ordering) {Global\\Ordering\\Engine};
+    
+    % Ordered output
+    \node [tx, right of=ordering, xshift=2cm, yshift=1cm, fill=green!30] (ordered1) {Tx B\\Time: 95};
+    \node [tx, below of=ordered1, fill=blue!30] (ordered2) {Tx A\\Time: 100};
+    \node [tx, below of=ordered2, fill=orange!30] (ordered3) {Tx C\\Time: 105};
+    
+    \draw [arrow] (tx1) -> (ordering);
+    \draw [arrow] (tx2) -> (ordering);
+    \draw [arrow] (tx3) -> (ordering);
+    \draw [arrow] (ordering) -> (ordered1);
+    \draw [arrow] (ordering) -> (ordered2);
+    \draw [arrow] (ordering) -> (ordered3);
+    
+    \node [left of=tx2, xshift=-1cm] {\textbf{Unordered}};
+    \node [right of=ordered2, xshift=1cm] {\textbf{Ordered}};
+\end{tikzpicture}
+\caption{Global Transaction Ordering}
+\label{fig:global-ordering}
+\end{figure}
+
+\subsubsection{Fork Resolution}
+
+Table \ref{tab:fork-resolution} details the fork resolution mechanism:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|p{8cm}|c|}
+\hline
+\textbf{Step} & \textbf{Process} & \textbf{Result} \\
+\hline
+1. Fork Detection & Identify competing chains with same height & Fork Found \\
+\hline
+2. Chain Work Calculation & Calculate total work for each chain & Work Values \\
+\hline
+3. Longest Chain Selection & Choose chain with most accumulated work & Winner Chain \\
+\hline
+4. Chain Reorganization & Reorganize to winning chain, reprocess transactions & New State \\
+\hline
+\end{tabular}
+\caption{Blockchain Fork Resolution Process}
+\label{tab:fork-resolution}
+\end{table}
+
+\subsection{Orphan Block Handling}
+
+\subsubsection{Orphan Management}
+
+The system handles orphan blocks through:
+\begin{itemize}
+    \item \textbf{Temporary Storage}: Keep orphan blocks for potential integration
+    \item \textbf{Parent Tracking}: Track missing parent blocks
+    \item \textbf{Chain Integration}: Integrate orphans when parents arrive
+    \item \textbf{Cleanup}: Remove old orphan blocks to prevent memory growth
+\end{itemize}
+
+\section{Requirement 7: Data Persistence Implementation}
+
+\subsection{Introduction}
+
+Data persistence ensures blockchain state survives system restarts and provides backup capabilities. Our implementation includes complete state management, backup rotation, and data export functionality.
+
+\subsection{Persistence Architecture}
+
+\subsubsection{State Components}
+
+Table \ref{tab:persistence-components} shows the complete state structure:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|p{6cm}|}
+\hline
+\textbf{Component} & \textbf{Type} & \textbf{Contents} \\
+\hline
+Blockchain & Object & All blocks, metadata, checksum \\
+\hline
+Transaction Pool & Object & Pending transactions, UTXO set, statistics \\
+\hline
+Mining State & Object & Difficulty, hash rate, mining statistics \\
+\hline
+Global Ordering & Object & Orphan blocks, ordering events, conflicts \\
+\hline
+Configuration & Object & System parameters and settings \\
+\hline
+Metadata & Object & Version, timestamp, validation data \\
+\hline
+\end{tabular}
+\caption{Blockchain State Components}
+\label{tab:persistence-components}
+\end{table}
+
+\subsubsection{Backup Management}
+
+Figure \ref{fig:backup-system} illustrates the backup management system:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=2.5cm]
+    % Current state
+    \node [block, fill=blue!30] (current) {Current\\Blockchain\\State};
+    
+    % Backup process
+    \node [block, below of=current] (backup) {Create\\Timestamped\\Backup};
+    
+    % Backup storage
+    \node [block, right of=backup, xshift=2cm, fill=green!30] (storage) {Backup\\Storage\\(JSON)};
+    
+    % Backup rotation
+    \node [block, below of=storage] (rotation) {Automatic\\Rotation\\(Max 10)};
+    
+    % Export options
+    \node [block, left of=rotation, xshift=-2cm, fill=yellow!30] (export) {Data Export\\JSON/CSV};
+    
+    \draw [arrow] (current) -> (backup);
+    \draw [arrow] (backup) -> (storage);
+    \draw [arrow] (storage) -> (rotation);
+    \draw [arrow] (backup) -> (export);
+\end{tikzpicture}
+\caption{Backup Management System}
+\label{fig:backup-system}
+\end{figure}
+
+\subsection{Implementation Features}
+
+\subsubsection{State Validation}
+
+The persistence system includes comprehensive validation:
+\begin{itemize}
+    \item \textbf{Checksum Verification}: SHA-256 checksum for data integrity
+    \item \textbf{Structure Validation}: Ensure all required fields present
+    \item \textbf{Consistency Checks}: Validate relationships between components
+    \item \textbf{Version Compatibility}: Handle different state format versions
+\end{itemize}
+
+\section{Requirement 8: CLI Interface Implementation}
+
+\subsection{Introduction}
+
+The command-line interface provides comprehensive access to all blockchain functionality through 23+ interactive commands. The CLI enables educational demonstrations, system operations, and development workflows.
+
+\subsection{Command Categories}
+
+\subsubsection{Core Operations}
+
+Table \ref{tab:core-commands} lists the essential blockchain operations:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|p{8cm}|}
+\hline
+\textbf{Command} & \textbf{Description} \\
+\hline
+\texttt{init} & Initialize blockchain with genesis block \\
+\hline
+\texttt{mine --miner <address>} & Mine new blocks with specified miner address \\
+\hline
+\texttt{balance [--address <addr>]} & Check balances for specific or all addresses \\
+\hline
+\texttt{create-tx --from <addr> --to <addr> --amount <n>} & Create new transactions \\
+\hline
+\texttt{validate} & Validate complete blockchain integrity \\
+\hline
+\texttt{query [--block|--transaction|--stats]} & Query blockchain data \\
+\hline
+\end{tabular}
+\caption{Core CLI Commands}
+\label{tab:core-commands}
+\end{table}
+
+\subsubsection{Advanced Features}
+
+Table \ref{tab:advanced-commands} shows advanced functionality:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|p{8cm}|}
+\hline
+\textbf{Command Category} & \textbf{Commands} \\
+\hline
+Double-Spend Prevention & \texttt{demo-double-spend}, \texttt{analyze-double-spend} \\
+\hline
+Global Ordering & \texttt{demo-global-ordering}, \texttt{simulate-fork} \\
+\hline
+Data Persistence & \texttt{save-blockchain}, \texttt{load-blockchain}, \texttt{backup-blockchain} \\
+\hline
+Mining \& Consensus & \texttt{demo-pow}, \texttt{difficulty} \\
+\hline
+Educational Demos & \texttt{demo-transactions}, \texttt{demo-merkle}, \texttt{demo-integrity} \\
+\hline
+\end{tabular}
+\caption{Advanced CLI Commands}
+\label{tab:advanced-commands}
+\end{table}
+
+\subsection{User Experience Features}
+
+\subsubsection{CLI Enhancements}
+
+The interface includes user-friendly features:
+\begin{itemize}
+    \item \textbf{Multiple Access Methods}: npm scripts, development mode, global install
+    \item \textbf{Help System}: Comprehensive help for all commands
+    \item \textbf{Error Handling}: Clear error messages with troubleshooting guidance
+    \item \textbf{Progress Indicators}: Real-time feedback for long operations
+    \item \textbf{Formatted Output}: Professional formatting with colors and tables
+\end{itemize}
+
+\section{Testing and Validation}
+
+\subsection{Test Coverage}
+
+\subsubsection{Comprehensive Test Suite}
+
+Table \ref{tab:test-coverage} shows the complete testing implementation:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|c|p{6cm}|}
+\hline
+\textbf{Test Suite} & \textbf{Tests} & \textbf{Coverage} \\
+\hline
+Block Structure & 5 & Block creation, validation, hashing \\
+\hline
+Chain Integrity & 10 & Chain validation, immutability \\
+\hline
+Transaction Handling & 15 & UTXO model, Merkle trees \\
+\hline
+PoW Consensus & 13 & Mining, difficulty adjustment \\
+\hline
+Double-Spend Prevention & 14 & Security, attack scenarios \\
+\hline
+Global Ordering & 21 & Ordering, fork resolution \\
+\hline
+Data Persistence & 21 & State management, backups \\
+\hline
+\textbf{Total} & \textbf{99} & \textbf{100\% Pass Rate} \\
+\hline
+\end{tabular}
+\caption{Test Suite Coverage}
+\label{tab:test-coverage}
+\end{table}
+
+\subsection{Test Categories}
+
+\subsubsection{Testing Strategy}
+
+The testing approach includes multiple validation levels:
+\begin{itemize}
+    \item \textbf{Unit Tests}: Individual component functionality
+    \item \textbf{Integration Tests}: Component interaction validation
+    \item \textbf{End-to-End Tests}: Complete workflow testing
+    \item \textbf{Security Tests}: Attack scenario validation
+    \item \textbf{Performance Tests}: Mining and validation speed
+    \item \textbf{Persistence Tests}: State management validation
+\end{itemize}
+
+
+\section{Limitations and Future Work}
+
+\subsection{Current Limitations}
+
+\subsubsection{Implementation Constraints}
+
+The current implementation has several limitations:
+\begin{itemize}
+    \item \textbf{Single Node}: No networking or peer-to-peer communication
+    \item \textbf{Simulated Signatures}: Digital signatures are simulated, not cryptographically verified
+    \item \textbf{In-Memory State}: No persistent database backend
+    \item \textbf{Limited Scalability}: Performance degrades with chain growth
+    \item \textbf{Basic Mining}: Simplified proof-of-work without advanced optimizations
+\end{itemize}
+
+\subsection{Future Enhancements}
+
+\subsubsection{Potential Improvements}
+
+Future development could include:
+\begin{itemize}
+    \item \textbf{Network Layer}: P2P communication and node discovery
+    \item \textbf{Cryptographic Signatures}: Real ECDSA signature verification
+    \item \textbf{Database Backend}: Persistent storage with SQL or NoSQL
+    \item \textbf{Smart Contracts}: Virtual machine for programmable transactions
+    \item \textbf{Consensus Alternatives}: Proof-of-Stake or other mechanisms
+    \item \textbf{Sharding}: Horizontal scaling for improved throughput
+\end{itemize}
+
+\section{Conclusion}
+
+\subsection{Project Achievements}
+
+This assignment successfully demonstrates comprehensive understanding of blockchain technology through practical implementation of all eight core requirements. The ToyChain system provides a complete blockchain implementation with:
+
+\begin{itemize}
+    \item \textbf{Complete Architecture}: All fundamental blockchain components implemented
+    \item \textbf{Security Focus}: Multi-layer security with cryptographic integrity
+    \item \textbf{Educational Value}: Extensive demonstrations and clear documentation
+    \item \textbf{Professional Quality}: Comprehensive testing and error handling
+    \item \textbf{User Experience}: Intuitive CLI interface with extensive functionality
+\end{itemize}
+
+\subsection{Technical Contributions}
+
+\subsubsection{Key Technical Achievements}
+
+The implementation demonstrates mastery of:
+\begin{itemize}
+    \item \textbf{Cryptographic Primitives}: SHA-256 hashing and Merkle trees
+    \item \textbf{Consensus Mechanisms}: Proof-of-Work with dynamic difficulty
+    \item \textbf{Transaction Systems}: UTXO model with double-spend prevention
+    \item \textbf{Data Structures}: Efficient blockchain and UTXO management
+    \item \textbf{System Design}: Modular architecture with comprehensive testing
+\end{itemize}
+
+\subsection{Educational Impact}
+
+The project bridges theoretical blockchain concepts with practical implementation, providing deep understanding of:
+\begin{itemize}
+    \item \textbf{Distributed Consensus}: How networks agree without central authority
+    \item \textbf{Cryptographic Security}: Role of cryptography in blockchain security
+    \item \textbf{Economic Incentives}: Mining rewards and fee structures
+    \item \textbf{System Trade-offs}: Security vs. performance vs. scalability
+\end{itemize}
+
+This comprehensive implementation serves as a foundation for understanding and contributing to real-world blockchain development and research.
+
+\section{References}
+
+\begin{enumerate}
+    \item S. Nakamoto, "Bitcoin: A Peer-to-Peer Electronic Cash System," 2008. [Online]. Available: https://bitcoin.org/bitcoin.pdf
+    
+    \item G. Wood, "Ethereum: A Secure Decentralised Generalised Transaction Ledger," Ethereum Yellow Paper, 2014.
+    
+    \item R. C. Merkle, "A Digital Signature Based on a Conventional Encryption Function," in \textit{Advances in Cryptology — CRYPTO '87}, 1987, pp. 369-378.
+    
+    \item National Institute of Standards and Technology, "FIPS PUB 180-4: Secure Hash Standard (SHS)," August 2015.
+    
+    \item A. Back, "Hashcash - A Denial of Service Counter-Measure," 2002. [Online]. Available: http://www.hashcash.org/papers/hashcash.pdf
+    
+    \item I. Eyal and E. G. Sirer, "Majority is not enough: Bitcoin mining is vulnerable," in \textit{International conference on financial cryptography and data security}, 2014, pp. 436-454.
+    
+    \item J. Bonneau et al., "Research perspectives and challenges for bitcoin and cryptocurrencies," in \textit{2015 IEEE symposium on security and privacy}, 2015, pp. 104-121.
+    
+    \item A. Miller et al., "The honey badger of BFT protocols," in \textit{Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security}, 2016, pp. 31-42.
+\end{enumerate}
+
+\end{document}

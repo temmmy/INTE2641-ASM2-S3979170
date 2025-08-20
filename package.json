@@ -1,0 +1,45 @@
+{
+  "name": "toychain",
+  "version": "1.0.0",
+  "description": "A functional blockchain implementation for INTE264 Assignment 2",
+  "main": "dist/cli/index.js",
+  "bin": {
+    "toychain": "dist/cli/index.js"
+  },
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli/index.js",
+    "dev": "ts-node src/cli/index.ts",
+    "toychain": "npm run build && node dist/cli/index.js",
+    "tc": "npm run build && node dist/cli/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/temmmy/INTE2641-ASM2-S3979170.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/temmmy/INTE2641-ASM2-S3979170/issues"
+  },
+  "homepage": "https://github.com/temmmy/INTE2641-ASM2-S3979170#readme",
+  "dependencies": {
+    "commander": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.0.0",
+    "vitest": "^0.34.0"
+  }
+}
