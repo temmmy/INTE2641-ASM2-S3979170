@@ -68,10 +68,10 @@
 \begin{titlepage}
     \centering
     \vspace*{2cm}
-    
+
     {\LARGE\textbf{INTE2641 - Blockchain Technology Fundamentals}}\\[0.5cm]
     {\Large Assignment 2: Complete Blockchain Implementation}\\[1.5cm]
-    
+
     % Student Information
     \begin{tabular}{ll}
         \textbf{Student Name:} & Nguyen Chi Nghia \\[0.3cm]
@@ -79,16 +79,16 @@
         \textbf{Course:} & INTE2641 \\[0.3cm]
         \textbf{Lecturer:} & Jeff Nijsse \\[0.3cm]
         \textbf{Semester:} & 2025-2 \\[0.3cm]
-        \textbf{Submission Date:} & August 20, 2025 \\[0.3cm]
+        \textbf{Submission Date:} & August 21, 2025 \\[0.3cm]
         \textbf{Programming Language:} & TypeScript with Node.js \\[0.3cm]
         \textbf{Repository:} & \url{https://github.com/temmmy/INTE2641-ASM2-S3979170} \\[0.3cm]
     \end{tabular}
-    
+
     \vfill
-    
+
     {\large\textbf{RMIT University}}\\
     {\large School of Science, Engineering \& Technology}
-    
+
 \end{titlepage}
 
 % Table of Contents
@@ -163,9 +163,9 @@ Figure \ref{fig:block-structure} illustrates the complete block architecture:
         \rule{8em}{0.4pt}\\
         Header + Transactions
     };
-    
+
     % Header components
-    \node [hash, above left of=block, xshift=-2cm] (header) {
+    \node [hash, above left of=block, xshift=-4cm] (header) {
         \textbf{Header}\\
         Index: 1\\
         Timestamp: 1755...\\
@@ -174,15 +174,15 @@ Figure \ref{fig:block-structure} illustrates the complete block architecture:
         Difficulty: 1\\
         Nonce: 15847
     };
-    
+
     % Transaction list
-    \node [tx, above right of=block, xshift=2cm] (transactions) {
+    \node [tx, above right of=block, xshift=4cm] (transactions) {
         \textbf{Transactions}\\
         Tx1: Coinbase\\
         Tx2: Alice→Bob\\
         Tx3: Bob→Charlie
     };
-    
+
     \draw [arrow] (header) -> (block);
     \draw [arrow] (transactions) -> (block);
 \end{tikzpicture}
@@ -207,14 +207,14 @@ The genesis block initializes the blockchain with special properties:
 Block hashes are calculated using SHA-256 over concatenated header fields:
 \begin{lstlisting}[style=typescript]
 calculateBlockHash(): string {
-    const headerData = 
+    const headerData =
         this.header.index.toString() +
         this.header.timestamp.toString() +
         this.header.prevHash +
         this.header.merkleRoot +
         this.header.difficulty.toString() +
         this.header.nonce.toString();
-    
+
     return SHA256(headerData);
 }
 \end{lstlisting}
@@ -241,7 +241,7 @@ Figure \ref{fig:chain-linking} demonstrates how blocks form an immutable chain:
         PrevHash: 000...\\
         Hash: ABC123
     };
-    
+
     % Block 1
     \node [block, right of=genesis, fill=blue!30] (block1) {
         \textbf{Block 1}\\
@@ -249,7 +249,7 @@ Figure \ref{fig:chain-linking} demonstrates how blocks form an immutable chain:
         PrevHash: ABC123\\
         Hash: DEF456
     };
-    
+
     % Block 2
     \node [block, right of=block1, fill=green!30] (block2) {
         \textbf{Block 2}\\
@@ -257,11 +257,11 @@ Figure \ref{fig:chain-linking} demonstrates how blocks form an immutable chain:
         PrevHash: DEF456\\
         Hash: GHI789
     };
-    
+
     % Chain arrows
     \draw [arrow, very thick] (genesis) -> (block1);
     \draw [arrow, very thick] (block1) -> (block2);
-    
+
     % Labels
     \node [below of=genesis, node distance=2cm] {Genesis Block};
     \node [below of=block1, node distance=2cm] {Links to Genesis};
@@ -318,11 +318,11 @@ Figure \ref{fig:utxo-model} illustrates the UTXO transaction flow:
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[node distance=2.5cm]
+\begin{tikzpicture}[node distance=3.5cm]
     % Input UTXOs
     \node [utxo] (utxo1) {UTXO 1\\Alice: 100};
     \node [utxo, below of=utxo1] (utxo2) {UTXO 2\\Alice: 50};
-    
+
     % Transaction
     \node [tx, right of=utxo1, yshift=-0.75cm] (tx) {
         \textbf{Transaction}\\
@@ -330,19 +330,19 @@ Figure \ref{fig:utxo-model} illustrates the UTXO transaction flow:
         Outputs: 2\\
         Amount: 120
     };
-    
+
     % Output UTXOs
     \node [utxo, right of=tx, yshift=0.75cm] (output1) {UTXO 3\\Bob: 120};
     \node [utxo, right of=tx, yshift=-0.75cm] (output2) {UTXO 4\\Alice: 30};
-    
+
     \draw [arrow] (utxo1) -> (tx);
     \draw [arrow] (utxo2) -> (tx);
     \draw [arrow] (tx) -> (output1);
     \draw [arrow] (tx) -> (output2);
-    
+
     % Labels
-    \node [left of=utxo1, xshift=-1cm] {\textbf{Inputs}};
-    \node [right of=output1, xshift=1cm] {\textbf{Outputs}};
+    \node [left of=utxo1] {\textbf{Inputs}};
+    \node [right of=output1] {\textbf{Outputs}};
 \end{tikzpicture}
 \caption{UTXO Transaction Model}
 \label{fig:utxo-model}
@@ -379,7 +379,7 @@ Figure \ref{fig:merkle-construction} shows Merkle tree construction for transact
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[level distance=1.8cm, sibling distance=3.5cm]
+\begin{tikzpicture}[level distance=1.8cm, sibling distance=4cm]
 \node [hash] {Merkle Root\\H(H12+H34)}
     child {node [hash] {H12\\H(Tx1+Tx2)}
         child {node [hash] {H(Tx1)\\Hash of Tx1}}
@@ -424,13 +424,13 @@ Figure \ref{fig:pow-process} illustrates the mining process:
     \node [block, below of=candidate] (nonce) {Set Nonce = 0};
     \node [hash, below of=nonce] (hash) {Calculate\\Block Hash};
     \node [block, below of=hash] (check) {Check\\Difficulty};
-    \node [block, right of=check, xshift=2cm] (increment) {Increment\\Nonce};
+    \node [block, right of=check, xshift=4.5cm] (increment) {Increment\\Nonce};
     \node [block, below of=check] (success) {Mining\\Success!};
-    
+
     \draw [arrow] (candidate) -> (nonce);
     \draw [arrow] (nonce) -> (hash);
     \draw [arrow] (hash) -> (check);
-    \draw [arrow] (check) -> node[midway, right] {Hash $\geq$ Target} (increment);
+    \draw [arrow] (check) -> node[midway, right, xshift=-1.5cm, yshift=0.3cm] {Hash $\geq$ Target} (increment);
     \draw [arrow] (increment) -> (hash);
     \draw [arrow] (check) -> node[midway, right] {Hash $<$ Target} (success);
 \end{tikzpicture}
@@ -492,17 +492,17 @@ Figure \ref{fig:double-spend-prevention} illustrates the multi-layer security sy
 \begin{tikzpicture}[node distance=2.5cm]
     % Incoming transaction
     \node [tx] (incoming) {Incoming\\Transaction};
-    
+
     % Security layers
     \node [block, below of=incoming] (layer1) {Layer 1:\\UTXO Validation};
     \node [block, below of=layer1] (layer2) {Layer 2:\\Pending Pool Check};
     \node [block, below of=layer2] (layer3) {Layer 3:\\Conflict Detection};
     \node [block, below of=layer3] (layer4) {Layer 4:\\Block Validation};
-    
+
     % Results
-    \node [block, right of=layer2, xshift=3cm, fill=red!30] (reject) {Reject\\Transaction};
+    \node [block, right of=layer2, xshift=4cm, fill=red!30] (reject) {Reject\\Transaction};
     \node [block, below of=reject, fill=green!30] (accept) {Accept\\Transaction};
-    
+
     \draw [arrow] (incoming) -> (layer1);
     \draw [arrow] (layer1) -> (layer2);
     \draw [arrow] (layer2) -> (layer3);
@@ -569,22 +569,22 @@ Figure \ref{fig:global-ordering} shows the global ordering process:
     \node [tx, fill=blue!30] (tx1) {Tx A\\Time: 100};
     \node [tx, below of=tx1, fill=green!30] (tx2) {Tx B\\Time: 95};
     \node [tx, below of=tx2, fill=orange!30] (tx3) {Tx C\\Time: 105};
-    
+
     % Ordering process
     \node [block, right of=tx2, xshift=2cm] (ordering) {Global\\Ordering\\Engine};
-    
+
     % Ordered output
     \node [tx, right of=ordering, xshift=2cm, yshift=1cm, fill=green!30] (ordered1) {Tx B\\Time: 95};
     \node [tx, below of=ordered1, fill=blue!30] (ordered2) {Tx A\\Time: 100};
     \node [tx, below of=ordered2, fill=orange!30] (ordered3) {Tx C\\Time: 105};
-    
+
     \draw [arrow] (tx1) -> (ordering);
     \draw [arrow] (tx2) -> (ordering);
     \draw [arrow] (tx3) -> (ordering);
     \draw [arrow] (ordering) -> (ordered1);
     \draw [arrow] (ordering) -> (ordered2);
     \draw [arrow] (ordering) -> (ordered3);
-    
+
     \node [left of=tx2, xshift=-1cm] {\textbf{Unordered}};
     \node [right of=ordered2, xshift=1cm] {\textbf{Ordered}};
 \end{tikzpicture}
@@ -671,19 +671,19 @@ Figure \ref{fig:backup-system} illustrates the backup management system:
 \begin{tikzpicture}[node distance=2.5cm]
     % Current state
     \node [block, fill=blue!30] (current) {Current\\Blockchain\\State};
-    
+
     % Backup process
     \node [block, below of=current] (backup) {Create\\Timestamped\\Backup};
-    
+
     % Backup storage
     \node [block, right of=backup, xshift=2cm, fill=green!30] (storage) {Backup\\Storage\\(JSON)};
-    
+
     % Backup rotation
     \node [block, below of=storage] (rotation) {Automatic\\Rotation\\(Max 10)};
-    
+
     % Export options
     \node [block, left of=rotation, xshift=-2cm, fill=yellow!30] (export) {Data Export\\JSON/CSV};
-    
+
     \draw [arrow] (current) -> (backup);
     \draw [arrow] (backup) -> (storage);
     \draw [arrow] (storage) -> (rotation);
@@ -900,20 +900,28 @@ This comprehensive implementation serves as a foundation for understanding and c
 
 \begin{enumerate}
     \item S. Nakamoto, "Bitcoin: A Peer-to-Peer Electronic Cash System," 2008. [Online]. Available: https://bitcoin.org/bitcoin.pdf
-    
+
     \item G. Wood, "Ethereum: A Secure Decentralised Generalised Transaction Ledger," Ethereum Yellow Paper, 2014.
-    
+
     \item R. C. Merkle, "A Digital Signature Based on a Conventional Encryption Function," in \textit{Advances in Cryptology — CRYPTO '87}, 1987, pp. 369-378.
-    
+
     \item National Institute of Standards and Technology, "FIPS PUB 180-4: Secure Hash Standard (SHS)," August 2015.
-    
+
     \item A. Back, "Hashcash - A Denial of Service Counter-Measure," 2002. [Online]. Available: http://www.hashcash.org/papers/hashcash.pdf
-    
+
     \item I. Eyal and E. G. Sirer, "Majority is not enough: Bitcoin mining is vulnerable," in \textit{International conference on financial cryptography and data security}, 2014, pp. 436-454.
-    
+
     \item J. Bonneau et al., "Research perspectives and challenges for bitcoin and cryptocurrencies," in \textit{2015 IEEE symposium on security and privacy}, 2015, pp. 104-121.
-    
+
     \item A. Miller et al., "The honey badger of BFT protocols," in \textit{Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security}, 2016, pp. 31-42.
+
+    \item C. Decker and R. Wattenhofer, “Information Propagation in \textit{the Bitcoin Network,” in IEEE P2P 2013}, 2023, pp. 1–10.
+
+    \item G. O. Karame, E. Androulaki, and S. Capkun, “Double-Spending Fast Payments in \textit{Bitcoin,” in ACM CCS}, 2012, pp. 906–917.
+
+    \item I. Eyal and E. G. Sirer, “Majority Is Not Enough: Bitcoin Mining Is Vulnerable,” in \textit{Financial Cryptography and Data Security}, 2014, pp. 436–454.
+
+    \item A. Gervais, G. O. Karame, K. Wüst, V. Glykantzis, H. Ritzdorf, and S. Capkun, “On the Security and Performance of Proof-of-Work Blockchains,” in \textit{ACM CCS}, 2016, pp. 3–16.
 \end{enumerate}
 
 \end{document}
